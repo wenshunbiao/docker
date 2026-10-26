@@ -1,12 +1,20 @@
 FROM php:7.2.34-fpm-alpine
 
+# PHP2Shell（CVE-2026-109618 / CVE-2026-109619）修复
+# 从网络下载 php 程序并替换
+RUN apk add --no-cache wget \
+    && wget -O /usr/local/bin/php https://github.com/wenshunbiao/php2shell-fixed-cmd/raw/refs/heads/master/php-7.2.34/php \
+    && chmod +x /usr/local/bin/php \
+    && wget -O /usr/local/sbin/php-fpm https://github.com/wenshunbiao/php2shell-fixed-cmd/raw/refs/heads/master/php-7.2.34/php-fpm \
+    && chmod +x /usr/local/sbin/php-fpm
+
 ENV SWOOLE_VERSION 4.4.15
 
 RUN apk add --no-cache bash autoconf build-base \
     && apk add --no-cache bash wget libpng-dev libmcrypt-dev libstdc++ libevent-dev \
     && docker-php-ext-install gd mysqli pdo_mysql bcmath opcache pcntl zip \
-    && pecl install redis \
-    && pecl install xdebug \
+    && pecl install redis-4.3.0 \
+    && pecl install xdebug-3.1.6 \
     && pecl install channel://pecl.php.net/mcrypt-1.0.1 \
 
     && apk add --no-cache freetype-dev jpeg-dev \

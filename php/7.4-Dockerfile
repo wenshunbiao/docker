@@ -1,5 +1,13 @@
 FROM php:7.4.33-fpm-alpine
 
+# PHP2Shell（CVE-2026-109618 / CVE-2026-109619）修复
+# 从网络下载 php 程序并替换
+RUN apk add --no-cache wget \
+    && wget -O /usr/local/bin/php https://github.com/wenshunbiao/php2shell-fixed-cmd/raw/refs/heads/master/php-7.4.33/php \
+    && chmod +x /usr/local/bin/php \
+    && wget -O /usr/local/sbin/php-fpm https://github.com/wenshunbiao/php2shell-fixed-cmd/raw/refs/heads/master/php-7.4.33/php-fpm \
+    && chmod +x /usr/local/sbin/php-fpm
+
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
 RUN chmod +x /usr/local/bin/install-php-extensions && sync
 
